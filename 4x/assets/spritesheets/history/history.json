@@ -1,0 +1,255 @@
+{
+  "frames": {
+    "open-expandable-bg": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 1340,
+        "h": 915
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1340,
+        "h": 915
+      },
+      "sourceSize": {
+        "w": 1340,
+        "h": 915
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "toggle-button-bg": {
+      "frame": {
+        "x": 1346,
+        "y": 2,
+        "w": 495,
+        "h": 496
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 495,
+        "h": 496
+      },
+      "sourceSize": {
+        "w": 495,
+        "h": 496
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "toggle-button-up": {
+      "frame": {
+        "x": 1845,
+        "y": 2,
+        "w": 52,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 52,
+        "h": 40
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "toggle-button-down": {
+      "frame": {
+        "x": 1901,
+        "y": 2,
+        "w": 52,
+        "h": 39
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 39
+      },
+      "sourceSize": {
+        "w": 52,
+        "h": 39
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "scroll-track": {
+      "frame": {
+        "x": 1957,
+        "y": 2,
+        "w": 20,
+        "h": 822
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 20,
+        "h": 822
+      },
+      "sourceSize": {
+        "w": 20,
+        "h": 822
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "scroll-thumb": {
+      "frame": {
+        "x": 1534,
+        "y": 691,
+        "w": 67,
+        "h": 114
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 188,
+        "y": 189,
+        "w": 67,
+        "h": 114
+      },
+      "sourceSize": {
+        "w": 443,
+        "h": 494
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "close-expandable-bg": {
+      "frame": {
+        "x": 2,
+        "y": 921,
+        "w": 1340,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1340,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 1340,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "row-bg": {
+      "frame": {
+        "x": 2,
+        "y": 1125,
+        "w": 1112,
+        "h": 121
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1112,
+        "h": 121
+      },
+      "sourceSize": {
+        "w": 1112,
+        "h": 121
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "title-bg": {
+      "frame": {
+        "x": 1118,
+        "y": 1125,
+        "w": 853,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 853,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 853,
+        "h": 80
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "row-seperator": {
+      "frame": {
+        "x": 2,
+        "y": 1250,
+        "w": 1092,
+        "h": 7
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1092,
+        "h": 7
+      },
+      "sourceSize": {
+        "w": 1092,
+        "h": 7
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    }
+  },
+  "meta": {
+    "app": "http://free-tex-packer.com",
+    "version": "0.6.7",
+    "image": "history.ktx2",
+    "format": "RGBA8888",
+    "size": {
+      "w": 2048,
+      "h": 2048
+    },
+    "scale": 1
+  }
+}

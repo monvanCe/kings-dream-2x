@@ -1,0 +1,47 @@
+.loading-container {
+  background-color: #050508;
+}
+
+@keyframes seamlessFlow {
+  from {
+    stroke-dashoffset: 2320;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.loading-container .animated-logo {
+  width: 450px;
+  height: 450px;
+  max-width: 90vw;
+  max-height: 90vh;
+  object-fit: contain;
+}
+
+.loading-container .neon-line {
+  fill: none;
+  stroke-width: 8px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke: url(#diagonalGlow);
+  stroke-dasharray: 2200 120;
+  animation: seamlessFlow 4.5s linear infinite;
+}
+
+.loading-container .p-1 {
+  animation-delay: -0.5s;
+}
+
+.loading-container .p-2 {
+  animation-delay: -1.2s;
+}
+
+.loading-container .p-3 {
+  animation-delay: -1.9s;
+}
+
+.loading-container .p-star {
+  animation-delay: -3.3s;
+  stroke-width: 10px;
+}

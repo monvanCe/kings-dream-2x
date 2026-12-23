@@ -1,0 +1,207 @@
+{
+  "frames": {
+    "double_chance_bg_portrait": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 1342,
+        "h": 628
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1342,
+        "h": 628
+      },
+      "sourceSize": {
+        "w": 1342,
+        "h": 628
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "double_chance_bg_landscape": {
+      "frame": {
+        "x": 1348,
+        "y": 2,
+        "w": 583,
+        "h": 605
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 583,
+        "h": 605
+      },
+      "sourceSize": {
+        "w": 583,
+        "h": 605
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "double_chance_active_button_portrait": {
+      "frame": {
+        "x": 1348,
+        "y": 611,
+        "w": 576,
+        "h": 128
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 576,
+        "h": 128
+      },
+      "sourceSize": {
+        "w": 576,
+        "h": 128
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "double_chance_button_area_portrait": {
+      "frame": {
+        "x": 2,
+        "y": 634,
+        "w": 1111,
+        "h": 109
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1111,
+        "h": 109
+      },
+      "sourceSize": {
+        "w": 1111,
+        "h": 109
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "double_chance_active_button_landscape": {
+      "frame": {
+        "x": 1117,
+        "y": 634,
+        "w": 209,
+        "h": 85
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 209,
+        "h": 85
+      },
+      "sourceSize": {
+        "w": 209,
+        "h": 85
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "double_chance_buy_button_landscape": {
+      "frame": {
+        "x": 1117,
+        "y": 723,
+        "w": 209,
+        "h": 85
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 209,
+        "h": 85
+      },
+      "sourceSize": {
+        "w": 209,
+        "h": 85
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "double_chance_buy_button_portrait": {
+      "frame": {
+        "x": 1330,
+        "y": 743,
+        "w": 575,
+        "h": 129
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 575,
+        "h": 129
+      },
+      "sourceSize": {
+        "w": 575,
+        "h": 129
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "double_chance_button_area_landscape": {
+      "frame": {
+        "x": 1330,
+        "y": 876,
+        "w": 390,
+        "h": 73
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 390,
+        "h": 73
+      },
+      "sourceSize": {
+        "w": 390,
+        "h": 73
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    }
+  },
+  "meta": {
+    "app": "http://free-tex-packer.com",
+    "version": "0.6.7",
+    "image": "doublechance.ktx2",
+    "format": "RGBA8888",
+    "size": {
+      "w": 2048,
+      "h": 2048
+    },
+    "scale": 1
+  }
+}

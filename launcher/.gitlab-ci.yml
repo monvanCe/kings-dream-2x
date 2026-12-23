@@ -1,0 +1,524 @@
+stages:
+  - tag
+  - build
+  - deploy
+  - release
+  - prod-push-and-deploy
+
+variables:
+  GIT_STRATEGY: clone
+  GIT_CLEAN_FLAGS: none
+  IMAGE_NAME: "wrapper"
+  # git-cliff npm binary'leri glibc'e bağlı; alpine (musl) üzerinde çalışmaz.
+  NODE_GLIBC_IMAGE: "node:22-bookworm-slim"
+  # Aynı registry, iki farklı ağ:
+  #   WRITE -> WireGuard (build runner buradan push'lar)
+  #   READ  -> vRack     (prod-runner buradan pull'lar)
+  REGISTRY_WRITE: "10.10.0.98:5000"
+  REGISTRY_READ: "10.10.0.98:5000"
+
+  # --- Jira bildirimi / release izleme -------------------------------------
+  # prestage ticket araliginin tabani. update-prestage-tag bu tag'i YALNIZCA
+  # pipeline basarili olunca ilerletir; basarisiz bir turun ticket'lari bir
+  # sonraki turda yine bildirilir.
+  PRESTAGE_TAG: "prestage-last-success"
+  GIT_IMAGE: "alpine/git:2.45.2"
+  # jira-notify.sh'in "game" alani. Jira bilesen adiyla BIREBIR ayni olmali.
+  JIRA_COMPONENT: "wrapper"
+
+  # --- Verdaccio (private npm registry, development-01) --------------------
+  # Adresler bilerek variable degil, kullanildiklari yerde literal.
+  # Gerekce: group/project CI/CD variable'lari .gitlab-ci.yml'deki job
+  # variable'larini EZER, yani buraya yazilan bir default sessizce devre disi
+  # kalabiliyor. Iki ayri adres var cunku iki ayri yerden erisiliyor:
+  #
+  #   http://verdaccio:4873     -> .gitcliff job'lari. Onlar DOCKER runner'da
+  #                                kosuyor ve nginx_webnet overlay'inde; orada
+  #                                servis adi embedded DNS ile cozulur.
+  #
+  #   http://10.10.0.70:4873    -> build job'lari. Onlar SHELL runner'da ve
+  #                                "docker build" host daemon'inda kosuyor;
+  #                                ikisi de overlay DNS'ini gormez, host'un
+  #                                publish ettigi port kullanilir.
+
+# ===========================================================================
+# git-cliff template — release job'lari docker runner'da calisir.
+# Build/deploy job'lari shell runner'da kalmaya devam eder.
+# ===========================================================================
+.gitcliff:
+  image: $NODE_GLIBC_IMAGE
+  tags:
+    - docker
+  variables:
+    GIT_DEPTH: "0"
+    HUSKY: "0"
+    GIT_CLIFF_VERSION: "2.13.1"
+    NPM_PREFIX: "$CI_PROJECT_DIR/.npm-global"
+    CLIFF_BIN: "$CI_PROJECT_DIR/.npm-global/bin/git-cliff"
+    # Bu job docker runner'da, nginx_webnet uzerinde -> servis adi cozulur.
+    NPM_CONFIG_REGISTRY: "http://verdaccio:4873"
+  cache:
+    key: "git-cliff-$GIT_CLIFF_VERSION"
+    paths:
+      - .npm-global
+  before_script:
+    - |
+      if ! command -v git >/dev/null 2>&1; then
+        apt-get update -qq && apt-get install -y -qq --no-install-recommends git ca-certificates
+      fi
+    - git config user.name  "gitlab-ci"
+    - git config user.email "ci@$CI_SERVER_HOST"
+    - |
+      if [ ! -x "$CLIFF_BIN" ]; then
+        npm config set prefix "$NPM_PREFIX"
+        npm install -g --no-audit --no-fund \
+          --registry=http://verdaccio:4873 "git-cliff@$GIT_CLIFF_VERSION"
+      fi
+    - '"$CLIFF_BIN" --version'
+    - |
+      # PRIVATE NPM ZORUNLU. NPM_CONFIG_REGISTRY env olarak set edildigi icin
+      # repo .npmrc'sini (developer adresi, Cloudflare arkasinda) zaten eziyor.
+      # Bu kontrol onu VARSAYMAK yerine DOGRULUYOR: registry Verdaccio degilse
+      # job burada durur, public npm'e ya da tunnel'a cikmaya calismaz.
+      EFFECTIVE="$(npm config get registry)"
+      echo "etkin npm registry: $EFFECTIVE"
+      case "$EFFECTIVE" in
+        http://verdaccio:4873*|http://10.10.0.70:4873*) ;;
+        *) echo "HATA: npm private registry'ye bakmiyor ($EFFECTIVE)." >&2; exit 1 ;;
+      esac
+
+
+build-wrapper-prestage:
+  stage: build
+  tags:
+    - shell
+  environment:
+    name: prestage
+  variables:
+    ENV: prestage
+  rules:
+    - if: $CI_COMMIT_BRANCH == "prestage"
+  script:
+    - echo "🐳 ${IMAGE_NAME} uygulaması için Prestage imajı derleniyor..."
+    - echo "$WRAPPER_ENV_FILE_CONTENT" > .env
+    # Prestage'de tag yok; surum package.json'dan (logger release + source map release).
+    - export APP_VERSION="$(sed -nE 's/.*"version"[[:space:]]*:[[:space:]]*"([^"]+)".*/\1/p' package.json | head -n1)"
+    - >
+      docker build
+      --build-arg NPM_REGISTRY=http://10.10.0.70:4873
+      --build-arg APP_VERSION="$APP_VERSION"
+      -t "${IMAGE_NAME}-prestage"
+      -f "_deployment/Dockerfile" .
+    - >
+      sh _deployment/upload-sourcemaps.sh "wrapper@${APP_VERSION}" --
+      --build-arg NPM_REGISTRY=http://10.10.0.70:4873
+      --build-arg APP_VERSION="$APP_VERSION"
+      -f "_deployment/Dockerfile"
+
+deploy-wrapper-prestage:
+  stage: deploy
+  environment:
+    name: prestage
+  tags:
+    - shell
+  variables:
+    ENV: prestage
+  rules:
+    - if: $CI_COMMIT_BRANCH == "prestage"
+  script:
+    # docker compose DEGIL: prestage de artik Swarm'da, prod ile ayni sekilde.
+    # PORT ve .env.$ENV YOK: port yayinlanmiyor (erisim nginx edge uzerinden
+    # nginx_webnet ile) ve imaj runtime'da hicbir env degiskeni okumuyor -
+    # WRAPPER_ENV_FILE_CONTENT build job'inda .env olarak zaten yazildi.
+    - echo "🚀 Prestage swarm deploy -> ${IMAGE_NAME}-prestage"
+    - export IMAGE_NAME="$IMAGE_NAME"
+    # Her deploy'da degisen bir deger: servis spec'ini degistirip swarm'i yeni
+    # lokal imaja gecmeye zorlar (bkz. stack dosyasindaki labels blogu).
+    # Pipeline kimligi EKLENIYOR: imaj etiketi sabit (orn. :prestage),
+    # yani ayni commit yeniden build edilirse referans degismez ve
+    # CI_COMMIT_SHA tek basina TaskTemplate'i degistirmez; swarm da
+    # "degisiklik yok" deyip eski container'i calistirmaya devam eder.
+    - export REVISION="${CI_COMMIT_SHA}-${CI_PIPELINE_ID}"
+    # --resolve-image never: imaj lokalde build edildi, registry'ye pushlanmadi.
+    - >
+      docker stack deploy
+      -c _deployment/stack.prestage.yml
+      --resolve-image never
+      "ast-${IMAGE_NAME}-prestage"
+
+# Dosya degisikligi gerektiren tek is burada yapilir: changelog + surum bump,
+# commit'lenip prestage'e pushlanir. TAG ATILMAZ. Stage'e normal merge akisiyla
+# tasinir; boylece stage korumali bir branch olarak kalabilir.
+changelog:prestage:
+  extends: .gitcliff
+  stage: release
+  needs:
+    - deploy-wrapper-prestage
+  script:
+    - sh ./scripts/ci/changelog-prestage.sh
+  artifacts:
+    reports:
+      dotenv: changelog.env
+    expire_in: 1 week
+  rules:
+    # Kendi attigi release commit'i icin tekrar calismasin.
+    # Bu guard SADECE commit atan branch'te olmali — tag-stage'e KOYMA.
+    - if: '$CI_COMMIT_BRANCH == "prestage" && $CI_COMMIT_MESSAGE !~ /chore\(release\)/'
+
+
+
+# ===========================================================================
+# STAGE — prestage -> stage MR'ı TAMAMLANDIKTAN sonra çalışır.
+# MR açıkken (merge_request_event) hiçbir şey çalışmaz; sadece merge sonrası
+# stage branch'ine düşen push tetikler. Sıra: tag -> build -> deploy.
+#
+# NOT: Buraya `[skip ci]` veya `chore(release)` guard'i EKLEME. Sürüm commit'i
+# artik prestage'de atiliyor ve merge ile stage'e tasiniyor; guard olsaydi o
+# commit tip konumuna dustugunde tum stage pipeline'i sessizce atlanirdi.
+# ===========================================================================
+.rules:stage:
+  rules:
+    # MR süresince build alma
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: never
+    - if: $CI_COMMIT_BRANCH == "stage"
+
+# Sadece tag atar; hicbir dosyaya dokunmaz, commit atmaz.
+tag-stage:
+  extends:
+    - .gitcliff
+    - .rules:stage
+  stage: tag
+  script:
+    - sh ./scripts/ci/tag_versions.sh
+  artifacts:
+    paths:
+      - new-tags.txt
+    reports:
+      dotenv: tag.env
+    expire_in: 1 week
+
+build-wrapper-stage:
+  stage: build
+  extends: .rules:stage
+  tags:
+    - shell
+  environment:
+    name: stage
+  needs:
+    - tag-stage
+  variables:
+    ENV: stage
+    # Stage'de CDN KULLANILMAZ: asset'ler imajın içinde kalır ve
+    # container'ın nginx'inden servis edilir. CDN yalnızca production'da.
+    CDN_SKIP: "1"
+    # build-image.sh bunu --build-arg olarak Dockerfile'a geciyor.
+    NPM_REGISTRY: "http://10.10.0.70:4873"
+  script:
+    - echo "$WRAPPER_ENV_FILE_CONTENT" > .env
+    # Derleme akışı production ile ORTAK script; farkı CDN_SKIP belirler.
+    - sh _deployment/build-image.sh
+
+deploy-wrapper-stage:
+  stage: deploy
+  extends: .rules:stage
+  environment:
+    name: stage
+  tags:
+    - shell
+  needs:
+    - tag-stage
+    - build-wrapper-stage
+  variables:
+    ENV: stage
+  script:
+    # docker compose DEGIL: stage de artik Swarm'da, prod ile ayni sekilde.
+    # PORT ve .env.$ENV YOK - bkz. prestage deploy job'indaki aciklama.
+    - echo "🚀 Stage swarm deploy -> ${IMAGE_NAME}:${VERSION}"
+    - export IMAGE_NAME="$IMAGE_NAME"
+    - export VERSION="$VERSION"
+    # Her deploy'da degisen bir deger: servis spec'ini degistirip swarm'i yeni
+    # lokal imaja gecmeye zorlar (bkz. stack dosyasindaki labels blogu).
+    # Pipeline kimligi EKLENIYOR: imaj etiketi sabit (orn. :prestage),
+    # yani ayni commit yeniden build edilirse referans degismez ve
+    # CI_COMMIT_SHA tek basina TaskTemplate'i degistirmez; swarm da
+    # "degisiklik yok" deyip eski container'i calistirmaya devam eder.
+    - export REVISION="${CI_COMMIT_SHA}-${CI_PIPELINE_ID}"
+    # --resolve-image never: imaj lokalde build edildi, registry'ye pushlanmadi.
+    - >
+      docker stack deploy
+      -c _deployment/stack.stage.yml
+      --resolve-image never
+      "ast-stg-${IMAGE_NAME}"
+
+
+
+build-wrapper-production:
+  stage: build
+  tags:
+    - shell
+  environment:
+    name: production
+  variables:
+    ENV: production
+    GIT_DEPTH: "0"   # git describe için tam geçmiş + tag'ler gerekli
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+  script:
+    - echo "$WRAPPER_ENV_FILE_CONTENT" > .env
+    - |
+      set -eu
+
+      # Sürüm stagede atılan git taginden gelir (v0.0.4 -> 0.0.4).
+      git fetch --tags --force >/dev/null 2>&1 || true
+      RAW_TAG=$(git describe --tags --abbrev=0 2>/dev/null || true)
+      if [ -z "$RAW_TAG" ]; then
+        echo "HATA: erişilebilir bir git tagi yok. Önce stage akışının tag atması gerekir."
+        exit 1
+      fi
+      VERSION="${RAW_TAG#v}"
+      export VERSION
+      echo "🏷️  Stage tagi: ${RAW_TAG} -> sürüm: ${VERSION}"
+
+      # Derleme + CDN upload + imaj temizleme: stage ile ORTAK script.
+      sh _deployment/build-image.sh
+
+      # WireGuard üzerinden registryye push
+      echo "📦 Push -> ${REGISTRY_WRITE}/${IMAGE_NAME}:${VERSION}"
+      docker tag "${IMAGE_NAME}:${VERSION}" "${REGISTRY_WRITE}/${IMAGE_NAME}:${VERSION}"
+      docker push "${REGISTRY_WRITE}/${IMAGE_NAME}:${VERSION}"
+
+      echo "APP_VERSION=${VERSION}" > build.env
+      echo "✅ Push tamamlandı (sürüm=${VERSION})"
+  artifacts:
+    reports:
+      dotenv: build.env
+
+deploy-wrapper-production:
+  stage: prod-push-and-deploy
+  environment:
+    name: production
+  tags:
+    - prod-shell          # imajı vRack üzerinden çeken runner
+  needs:
+    - build-wrapper-production   # APP_VERSION dotenv ile buradan gelir
+  variables:
+    ENV: production
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+  script:
+    - echo "$WRAPPER_ENV_FILE_CONTENT" > _deployment/.env.$ENV
+    - |
+      set -eu
+
+      : "${APP_VERSION:?HATA: APP_VERSION yok (build-wrapper-production çalışmamış olabilir)}"
+
+      PORT=$(grep -E '^[[:space:]]*PORT=' "_deployment/.env.${ENV}" | head -n1 | cut -d= -f2 || true)
+      export PORT="${PORT:-65534}"
+      export IMAGE_NAME APP_VERSION REGISTRY_READ
+
+      echo "🚀 Production deploy -> ${REGISTRY_READ}/${IMAGE_NAME}:${APP_VERSION} (port=${PORT})"
+
+      # vRack üzerinden imajı çek (push WireGuarddan yapıldı).
+      docker pull "${REGISTRY_READ}/${IMAGE_NAME}:${APP_VERSION}"
+
+      docker stack deploy -c "./_deployment/production_stack.yml" "$IMAGE_NAME" \
+        --with-registry-auth --resolve-image always
+
+      echo "✅ Production deploy tamamlandı (sürüm=${APP_VERSION})"
+
+
+# ===========================================================================
+# JIRA — slotclient-monorepo'daki ticket yapisinin tek-uygulama hali
+#
+#   scripts/ci/lib-tickets.sh          SM-### cikarma (slotclient ile AYNI dosya)
+#   scripts/ci/jira-notify.sh          webhook POST (slotclient ile AYNI dosya)
+#   scripts/ci/jira-release-notify.sh  stage/production icin aralik hesabi
+#
+#   Gerekli MASKED CI variable'lari (Settings > CI/CD > Variables):
+#     JIRA_WEBHOOK_TOKEN_PRESTAGE
+#     JIRA_WEBHOOK_TOKEN_STAGE
+#     JIRA_WEBHOOK_TOKEN_PRODUCTION
+#
+#   Ticket numaralari BRANCH ADINDAN gelir; GitLab merge commit'i branch adini
+#   konu satirina yaziyor ("Merge branch 'fix/SM-284' into 'prestage'").
+#   Ticket bulunamazsa HICBIR SEY gonderilmez (bkz. jira-notify.sh).
+#   Elle deneme: DRY_RUN=1 sh scripts/ci/jira-notify.sh prestage "SM-1 SM-2"
+# ===========================================================================
+
+# --- Jira: prestage'e merge edilen ticket'lar ------------------------------
+# Aralik = prestage-last-success .. HEAD, yani bu pipeline'da prestage'e giren
+# TUM branch'ler.
+#
+# SIRALAMA KRITIK: update-prestage-tag bu tag'i ILERLETIYOR. Once o kosarsa
+# aralik bosalir ve hicbir ticket bulunamaz; bu yuzden update-prestage-tag
+# asagida bu job'a `needs` ile bagli.
+jira:prestage:
+  stage: release
+  tags: [shell]
+  variables:
+    GIT_DEPTH: "0"   # prestage-last-success..HEAD araligi icin gecmis gerekli
+  needs: ["deploy-wrapper-prestage"]
+  script:
+    - |
+      set -eu
+      git fetch origin "refs/tags/*:refs/tags/*" --force --quiet || true
+
+      # shellcheck source=scripts/ci/lib-tickets.sh
+      . ./scripts/ci/lib-tickets.sh
+
+      if git rev-parse -q --verify "refs/tags/${PRESTAGE_TAG}" >/dev/null 2>&1; then
+        RANGE="refs/tags/${PRESTAGE_TAG}..HEAD"
+      else
+        # Ilk kosu: tag henuz yok. Tum gecmisi taramak yerine hicbir sey
+        # gonderme - aksi halde yuzlerce eski ticket tek seferde bildirilir.
+        echo "ℹ️  ${PRESTAGE_TAG} tag bulunamadi (ilk kosu); bildirim atlaniyor."
+        exit 0
+      fi
+
+      # Aralik LOG'A YAZILIR: ciktisiz exit 1 veren bir job'in nerede oldugu
+      # anlasilamiyor. Sessiz basarisizlik en pahali hata turu.
+      echo "aralik: ${RANGE}"
+      TICKETS="$(tickets_in_range "$RANGE")"
+      echo "bulunan ticketlar: ${TICKETS:-(yok)}"
+
+      # game/version prestage'de de GONDERILIR: payload sekli uc ortamda ayni
+      # olsun ki Jira tarafinda ortam basina ayri kural gerekmesin.
+      COMPONENT="${JIRA_COMPONENT:-}"
+      if [ -z "$COMPONENT" ]; then
+        COMPONENT="$(sed -nE 's/.*"name"[[:space:]]*:[[:space:]]*"([^"]+)".*/\1/p' package.json | head -n1)"
+      fi
+      [ -n "$COMPONENT" ] || { echo "❌ bilesen adi bulunamadi (JIRA_COMPONENT ya da package.json name)." >&2; exit 1; }
+
+      # SURUM "latest": prestage noktasinda tag atilmamis ve package.json
+      # surumu bumplanmamis olabiliyor, yani okunan deger yanlis olabilir.
+      sh scripts/ci/jira-notify.sh prestage "$TICKETS" "$COMPONENT" latest
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "prestage"'
+
+# Her sey basariliysa "son basarili build" tag'ini ileri tasi.
+#   DIKKAT: changelog:prestage prestage'e YENI bir commit pushluyor; tag o
+#   commit'in SHA'sina (CHANGELOG_SHA) atilir, yoksa changelog commit'i surekli
+#   "degismis" kalir. changelog job'u atlandiysa $CI_COMMIT_SHA'ya dusulur.
+update-prestage-tag:
+  stage: release
+  image:
+    name: $GIT_IMAGE
+    entrypoint: [ "" ]
+  tags: [ docker ]
+  needs:
+    - job: deploy-wrapper-prestage
+    - job: changelog:prestage
+      optional: true
+      artifacts: true
+    # SIRALAMA: jira:prestage, prestage-last-success ILERLEMEDEN once kosmali;
+    # yoksa ticket araligi bosalir. optional -> job atlanirsa pipeline gecerli.
+    - job: jira:prestage
+      optional: true
+  script:
+    - TARGET_SHA="${CHANGELOG_SHA:-$CI_COMMIT_SHA}"
+    - echo "prestage-last-success -> $TARGET_SHA"
+    - git fetch origin "$TARGET_SHA" --depth=1 || git fetch origin || true
+    - git tag -f "$PRESTAGE_TAG" "$TARGET_SHA"
+    # PUSH ADRESI: gitlab.rngengine.com'un A kaydi 10.10.0.70'e bakiyor, yani
+    # ic agdan gelen istek dogrudan GitLab host'una gidiyor; cloudflared
+    # tunnel ve Cloudflare Access araya GIRMIYOR. (Eskiden burada ic IP
+    # yaziliydi tam da o Access 403'unden kacinmak icin.)
+    # Sema degiskene dahil verilebilir: GIT_PUSH_HOST=http://10.10.0.70:8929
+    - |
+      GIT_PUSH_HOST="${GIT_PUSH_HOST:-gitlab.rngengine.com}"
+      case "$GIT_PUSH_HOST" in
+        http://*|https://*) GIT_BASE="$GIT_PUSH_HOST" ;;
+        *)                  GIT_BASE="https://${GIT_PUSH_HOST}" ;;
+      esac
+      git push -f "${GIT_BASE%%://*}://oauth2:${GIT_PUSH_TOKEN}@${GIT_BASE#*://}/${CI_PROJECT_PATH}.git" "refs/tags/$PRESTAGE_TAG"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "prestage"'
+
+# --- Jira: stage deploy'u basarili olduysa ---------------------------------
+# Aralik = bir onceki v<semver> tag .. bu turda atilan tag (tag-stage dotenv'i).
+# Yeni tag atilmadiysa release de yok, bildirim de yok.
+jira:stage:
+  extends: .rules:stage
+  stage: release
+  tags: [shell]
+  variables:
+    GIT_DEPTH: "0"   # tag araligi icin gecmis gerekli
+  needs:
+    - job: deploy-wrapper-stage
+    - job: tag-stage
+      artifacts: true   # TAG / VERSION dotenv ile buradan gelir
+  script:
+    - |
+      set -eu
+      if [ -z "${TAG:-}" ]; then
+        echo "ℹ️  Bu turda yeni tag atilmadi (surum degismemis); bildirim yok."
+        exit 0
+      fi
+      sh scripts/ci/jira-release-notify.sh stage "$TAG"
+
+# --- Jira: production aktivasyonu basarili olduysa -------------------------
+# Surum build-wrapper-production'in dotenv'inden (APP_VERSION) geliyor; o da
+# stage'in attigi git tag'inden turetiliyor.
+#
+# Ayri job olmasinin sebebi: deploy-wrapper-production prod-shell runner'inda
+# kosuyor, Jira bildirimi ise repo'daki script dosyalarina ve tam git
+# gecmisine ihtiyac duyuyor.
+jira:production:
+  stage: prod-push-and-deploy
+  tags: [shell]
+  variables:
+    GIT_DEPTH: "0"
+  needs:
+    - job: deploy-wrapper-production
+    - job: build-wrapper-production
+      artifacts: true   # APP_VERSION dotenv ile buradan gelir
+  script:
+    - |
+      set -eu
+      : "${APP_VERSION:?HATA: APP_VERSION yok (build-wrapper-production dotenv dosyasi gelmedi)}"
+      sh scripts/ci/jira-release-notify.sh production "$APP_VERSION"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+
+# --- Bildirim tabanini ilerlet ----------------------------------------------
+# <env>-last-success isaretcisi, Jira bildirimi BASARIYLA gittikten sonra o
+# turda yayinlanan tag'e tasinir; bir sonraki turun ticket araligi buradan
+# baslar. Ayri job olmasinin sebebi: bildirim yarida kalirsa isaretci
+# ilerlememeli, yoksa o turun ticketlari bir daha asla raporlanmaz.
+markers:stage:
+  extends: .rules:stage
+  stage: release
+  tags: [shell]
+  variables:
+    GIT_DEPTH: "0"   # hedef tag'in commit'i lokalde bulunmali
+  needs:
+    - job: jira:stage
+    - job: tag-stage
+      artifacts: true   # TAG dotenv ile buradan gelir
+  script:
+    - |
+      set -eu
+      if [ -z "${TAG:-}" ]; then
+        echo "ℹ️  Bu turda yeni tag yok; isaretci ilerletilmiyor."
+        exit 0
+      fi
+      sh scripts/ci/advance-markers.sh stage --tag "$TAG"
+
+markers:production:
+  stage: prod-push-and-deploy
+  tags: [shell]
+  variables:
+    GIT_DEPTH: "0"
+  needs:
+    - job: jira:production
+    - job: build-wrapper-production
+      artifacts: true   # APP_VERSION dotenv ile buradan gelir
+  script:
+    - |
+      set -eu
+      : "${APP_VERSION:?HATA: APP_VERSION yok (build-wrapper-production dotenv dosyasi gelmedi)}"
+      sh scripts/ci/advance-markers.sh prod --tag "v${APP_VERSION#v}"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'

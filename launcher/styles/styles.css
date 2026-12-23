@@ -1,0 +1,39 @@
+.loading-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  width: 100vw;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #000;
+  z-index: 9999;
+}
+
+html,
+body {
+  margin: 0;
+  background-color: black;
+  overflow: hidden;
+}
+
+#pixi-container {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+
+#pixi-container canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#ui-container {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}

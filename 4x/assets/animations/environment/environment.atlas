@@ -1,0 +1,70 @@
+environment.ktx2
+size:2585,2585
+filter:Linear,Linear
+pma:true
+MP1
+bounds:607,26,210,207
+offsets:16,15,241,237
+MP2
+bounds:2162,295,330,311
+offsets:20,22,374,353
+rotate:90
+MP3
+bounds:1742,214,411,420
+offsets:20,21,452,461
+rotate:90
+MP4
+bounds:0,2025,543,560
+offsets:9,10,562,579
+Star
+bounds:817,66,173,167
+offsets:4,4,181,175
+reelCloud
+bounds:392,1868,157,81
+rotate:90
+shine/Final Comps_00002
+bounds:0,1350,675,392
+rotate:90
+shine/Final Comps_00003
+bounds:543,2193,675,392
+shine/Final Comps_00004
+bounds:0,675,675,392
+rotate:90
+shine/Final Comps_00005
+bounds:1218,2193,675,392
+shine/Final Comps_00006
+bounds:0,0,675,392
+rotate:90
+shine/Final Comps_00007
+bounds:1893,2193,675,392
+shine/Final Comps_00008
+bounds:543,1801,675,392
+shine/Final Comps_00009
+bounds:1218,1801,675,392
+shine/Final Comps_00010
+bounds:1893,1801,675,392
+shine/Final Comps_00011
+bounds:392,1409,675,392
+shine/Final Comps_00012
+bounds:392,1017,675,392
+shine/Final Comps_00013
+bounds:1067,1409,675,392
+shine/Final Comps_00014
+bounds:392,625,675,392
+shine/Final Comps_00015
+bounds:1067,1017,675,392
+shine/Final Comps_00016
+bounds:1742,1409,675,392
+shine/Final Comps_00017
+bounds:392,233,675,392
+shine/Final Comps_00018
+bounds:1067,625,675,392
+shine/Final Comps_00019
+bounds:1742,1017,675,392
+shine/Final Comps_00020
+bounds:1067,233,675,392
+shine/Final Comps_00021
+bounds:1742,625,675,392
+starglow
+bounds:392,24,215,209
+offsets:4,4,223,217

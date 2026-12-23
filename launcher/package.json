@@ -1,0 +1,29 @@
+{
+  "name": "wrapper",
+  "private": true,
+  "version": "0.3.5",
+  "type": "module",
+  "dependencies": {
+    "@sentry/browser": "8.55.2"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "release:dry": "DRY_RUN=1 sh ./scripts/ci/tag_versions.sh",
+    "changelog:dry": "DRY_RUN=1 sh ./scripts/ci/changelog-prestage.sh",
+    "changelog:write": "WRITE_ONLY=1 sh ./scripts/ci/changelog-prestage.sh",
+    "tag:baseline": "sh ./scripts/tag-baseline.sh"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.2.4",
+    "@commitlint/config-conventional": "^21.2.4",
+    "git-cliff": "^2.14.2",
+    "husky": "^9.1.7",
+    "vite": "^8.3.5"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}

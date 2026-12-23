@@ -1,0 +1,43 @@
+services:
+  wrapper:
+    # REGISTRY_READ = vRack IP (10.10.0.98:5000). Push ise WireGuard
+    # (REGISTRY_WRITE = 10.10.0.98:5000) üzerinden build runner'da yapılır.
+    image: ${REGISTRY_READ}/${IMAGE_NAME}:${APP_VERSION}
+
+    networks:
+      - nginx_webnet
+
+    healthcheck:
+      # curl imaja açıkça kuruluyor (bkz. _deployment/Dockerfile).
+      # wget'e güvenilmiyor: nginx:alpine'da BusyBox applet'i garanti değil.
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+    deploy:
+      mode: replicated
+      replicas: 2
+      placement:
+        constraints:
+          - node.labels.role == edge
+      restart_policy:
+        condition: on-failure
+        delay: 2s
+        max_attempts: 3
+      update_config:
+        parallelism: 1
+        delay: 1s
+        order: start-first
+        failure_action: rollback
+        max_failure_ratio: 0.2
+      rollback_config:
+        parallelism: 1
+        delay: 1s
+        order: stop-first
+        failure_action: pause
+
+networks:
+  nginx_webnet:
+    external: true

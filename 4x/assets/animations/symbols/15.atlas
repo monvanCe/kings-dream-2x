@@ -1,0 +1,27 @@
+15.ktx2
+size:3388,1012
+filter:Linear,Linear
+11/body
+bounds:2,360,653,649
+11/pervanve
+bounds:884,2,877,371
+11/pervanve 2
+bounds:2,21,878,335
+11/pervanve-1
+bounds:1317,651,819,358
+11/top
+bounds:1527,497,206,150
+115/gold_body
+bounds:659,377,654,632
+115/gold_pervane
+bounds:2505,399,880,303
+115/gold_pervane 2
+bounds:2140,706,880,303
+115/gold_pervane-1
+bounds:2505,69,818,326
+115/gold_top
+bounds:1317,497,206,150
+11s
+bounds:1860,6,641,641
+glow
+bounds:1737,528,119,119

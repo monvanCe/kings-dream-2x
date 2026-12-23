@@ -1,0 +1,87 @@
+{
+  "frames": {
+    "buy_feature_bg_portrait": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 1341,
+        "h": 628
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1341,
+        "h": 628
+      },
+      "sourceSize": {
+        "w": 1341,
+        "h": 628
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "buy_feature_bg_landscape": {
+      "frame": {
+        "x": 1347,
+        "y": 2,
+        "w": 583,
+        "h": 385
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 583,
+        "h": 385
+      },
+      "sourceSize": {
+        "w": 583,
+        "h": 385
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "Buy_Feature_Double_Portrait": {
+      "frame": {
+        "x": 2,
+        "y": 634,
+        "w": 710,
+        "h": 627
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 710,
+        "h": 627
+      },
+      "sourceSize": {
+        "w": 710,
+        "h": 627
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    }
+  },
+  "meta": {
+    "app": "http://free-tex-packer.com",
+    "version": "0.6.7",
+    "image": "buyfeature.ktx2",
+    "format": "RGBA8888",
+    "size": {
+      "w": 2048,
+      "h": 2048
+    },
+    "scale": 1
+  }
+}

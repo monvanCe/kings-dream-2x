@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kings Dream (launcher)</title>
+    <link rel="stylesheet" href="https://cdn.rngengine.com/play-ui/latest/index.css" />
+    <script>
+      // CDN modu: STANDALONE false + ?session=… — constants.js CDN_PATH doldurur.
+      // Yerel smart-loading: STANDALONE true veya ?standalone=1
+      window.GAME_CONFIG = {
+        ...(window.GAME_CONFIG || {}),
+        STANDALONE: true,
+        DEVICE_SCREEN_SIZE: 2,
+        BASE_URL: 'https://pregs.rngengine.com',
+        ASSET_BASE: '.',
+        UI_BASE: 'https://cdn.rngengine.com/play-ui/latest',
+        GAME_SCRIPT: '../game.js',
+        GAME_TITLE: 'Kings Dream',
+        IS_PRODUCTION: false,
+      };
+    </script>
+  </head>
+  <body data-path="." data-uipath="https://cdn.rngengine.com/play-ui/latest">
+    <div id="loading-container" class="loading-container"></div>
+    <div
+      id="ui-container"
+      style="position:absolute;inset:0;pointer-events:none;"
+    ></div>
+    <div id="pixi-container"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

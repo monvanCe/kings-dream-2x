@@ -1,0 +1,63 @@
+{
+  "frames": {
+    "avalanche_win_holder": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 1340,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1340,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 1340,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "popup_frame": {
+      "frame": {
+        "x": 2,
+        "y": 206,
+        "w": 1302,
+        "h": 709
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1302,
+        "h": 709
+      },
+      "sourceSize": {
+        "w": 1302,
+        "h": 709
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    }
+  },
+  "meta": {
+    "app": "http://free-tex-packer.com",
+    "version": "0.6.7",
+    "image": "environment-1.ktx2",
+    "format": "RGBA8888",
+    "size": {
+      "w": 2048,
+      "h": 2048
+    },
+    "scale": 1
+  }
+}

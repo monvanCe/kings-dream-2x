@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="./">
+    <title>Kings Dream</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #1a1a1a;
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+        }
+
+        canvas {
+            display: block;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdn.rngengine.com/play-ui/latest/index.css">
+    <script>
+        window.GAME_CONFIG = {
+            IS_PRODUCTION: false,
+            DEVICE_SCREEN_SIZE: 2,
+            BASE_URL: "https://pregs.rngengine.com",
+        };
+    </script>
+</head>
+
+<!--
+  GitHub Pages: repo kökünü deploy et (index.html + game.js + 2x/ + 4x/ aynı dizinde).
+  data-path="." → asset'ler ./2x/... ./4x/... (sayfa URL'sine göre, /repo-name/ altında da çalışır).
+-->
+<body data-path="." data-uipath="https://cdn.rngengine.com/play-ui/latest">
+<div id="ui-container" style="
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+          "></div>
+<div id="pixi-container"></div>
+
+<script src="./game.js"></script>
+<script src="https://cdn.rngengine.com/play-ui/latest/index.js" type="module" crossorigin="anonymous"></script>
+<script>
+    window.centralState = (() => {
+        let state = {};
+        const listeners = new Set();
+
+        const isObject = (item) => {
+            return (item && typeof item === 'object' && !Array.isArray(item));
+        };
+
+        const deepMerge = (target, source) => {
+            let output = { ...target };
+            if (isObject(target) && isObject(source)) {
+                Object.keys(source).forEach(key => {
+                    if (isObject(source[key])) {
+                        if (!(key in target)) {
+                            output[key] = source[key];
+                        } else if (isObject(target[key])) {
+                            output[key] = deepMerge(target[key], source[key]);
+                        } else {
+                            output[key] = source[key];
+                        }
+                    } else {
+                        output[key] = source[key];
+                    }
+                });
+            }
+            return output;
+        };
+
+        return {
+            getState: () => state,
+            setState: (update) => {
+                state = deepMerge(state, update);
+                listeners.forEach(listener => listener());
+            },
+            subscribe: (listener) => {
+                listeners.add(listener);
+                return () => listeners.delete(listener);
+            }
+        };
+    })();
+
+    window.addEventListener('ON_SOCKET_DATA', (event) => {
+        const rawData = event.detail;
+        if (!rawData) return;
+        window.centralState?.setState(rawData);
+    });
+</script>
+</body>
+
+</html>

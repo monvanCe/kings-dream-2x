@@ -1,0 +1,22 @@
+transition.ktx2
+size:1400,1400
+filter:Linear,Linear
+Cloud
+bounds:1,930,1286,467
+Cloud11
+bounds:1,930,1286,467
+Cloud10 copy
+bounds:773,57,512,290
+offsets:1,0,512,345
+rotate:90
+Cloud6
+bounds:1,13,771,556
+Cloud7
+bounds:1,569,1158,360
+Moon
+bounds:1064,232,333,337
+offsets:1,1,334,338
+Star
+bounds:1288,1279,119,106
+offsets:1,1,120,108
+rotate:90

@@ -1,0 +1,23 @@
+node_modules
+dist
+.DS_Store
+*.local
+.env*.local
+/.gitlab-ci-local/
+/.idea/inspectionProfiles/profiles_settings.xml
+/.idea/inspectionProfiles/Project_Default.xml
+/.idea/shelf/Uncommitted_changes_before_Checkout_at_10_07_2026,_23_34_[Changes]/shelved.patch
+/.idea/shelf/Uncommitted_changes_before_Checkout_at_10_07_2026,_23_34_[Changes]1/shelved.patch
+/.idea/shelf/Uncommitted_changes_before_Checkout_at_10_07_2026__23_34__Changes_.xml
+/.idea/vcs.xml
+/.idea/workspace.xml
+.env
+.env.*.local
+
+# release (CI çıktıları)
+changelog.env
+tag.env
+new-tags.txt
+.npm-global
+# upload-sourcemaps.sh gecici klasoru
+.sourcemaps/

@@ -1,0 +1,9 @@
+{
+  "name": "font5",
+  "format": "json-hash",
+  "extrude": 1,
+  "padding": 1,
+  "allowRotation": false,
+  "maxWidth": 1024,
+  "maxHeight": 1024
+}

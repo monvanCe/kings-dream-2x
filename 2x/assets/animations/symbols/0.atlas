@@ -1,0 +1,65 @@
+0.ktx2
+size:1776,640
+filter:Linear,Linear
+S15/Big_Star_Left
+bounds:443,2,131,131
+S15/Character Back
+bounds:1332,278,421,112
+S15/Character Main
+bounds:1332,192,404,84
+S15/Cloud_Back
+bounds:443,134,430,133
+S15/Door_Back
+bounds:352,269,347,369
+S15/Door_GLow_White
+bounds:1,267,349,371
+S15/Door_Left
+bounds:1147,352,106,286
+S15/Door_Right
+bounds:1206,65,106,286
+S15/Front Cloud
+bounds:1,32,440,233
+S15/Inner_Glow
+bounds:888,1,211,286
+S15/Moon
+bounds:576,4,123,129
+S15/Moon_Right copy
+bounds:701,4,63,129
+S15/Particle_1
+bounds:1206,1,63,62
+S15/Star_Center
+bounds:1040,314,33,32
+S15/Star_Left
+bounds:1,2,27,28
+S15/Star_Right
+bounds:30,2,27,28
+S15/Text Cloud
+bounds:1332,515,440,123
+S15/gold_Door_Back
+bounds:701,289,338,349
+S15/gold_Door_Left
+bounds:1100,22,104,290
+S15/gold_Door_Right
+bounds:1040,348,105,290
+S15/gold_Moon
+bounds:1255,389,61,124
+S15/gold_Moon copy
+bounds:1255,514,61,124
+S15/gold_Star_Center
+bounds:1075,314,33,32
+S15/gold_Star_Left
+bounds:59,2,27,28
+S15/gold_Star_Right
+bounds:88,2,27,28
+S15/gold_Text_Cloud
+bounds:1332,392,440,121
+S15/goldi_Moon
+bounds:765,9,121,124
+S15/super
+bounds:1332,4,295,78
+S15/super_Base
+bounds:1314,84,310,106
+glow
+bounds:1271,3,60,60
+light
+bounds:1626,103,99,87

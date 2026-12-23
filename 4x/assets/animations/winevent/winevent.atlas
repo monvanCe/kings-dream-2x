@@ -1,0 +1,87 @@
+winevent.ktx2
+size:3696,3668
+filter:Linear,Linear
+Chest's Outer Glow copy
+bounds:3175,2897,409,385
+Chest_Glow
+bounds:2222,853,779,805
+Chest_Moon_Shadow
+bounds:3259,3286,414,378
+Cloud2 copy
+bounds:2224,3117,731,308
+Cloud6 copy 3
+bounds:2525,3429,324,235
+Cloud6 copy 5
+bounds:2853,3429,402,235
+Cloud_Shadow
+bounds:110,2858,1410,295
+Gold
+bounds:2,2508,1282,346
+Insane
+bounds:1775,3434,746,230
+Insane_Moon
+bounds:2567,1662,736,743
+Insane_Outer Glow
+bounds:1288,2409,1903,366
+Insane_Particles
+bounds:2,433,1184,847
+Insane_Shine1
+bounds:2959,3033,104,392
+Massive
+bounds:2,3260,902,242
+NICE
+bounds:930,3446,484,218
+Sensational
+bounds:908,3157,1312,273
+Sensational_Moon
+bounds:2,1284,736,743
+Sensational_Particles
+bounds:1190,2,1184,847
+Sensational_Shine1
+bounds:3067,3033,104,392
+Star 2
+bounds:426,3522,141,142
+chest_bot
+bounds:1418,3442,353,222
+chest_up
+bounds:571,3506,355,158
+chest_up inside
+bounds:2,3572,297,92
+general_Particle
+bounds:1909,1851,654,554
+massive_Moon
+bounds:742,1284,736,743
+massive_Shine1
+bounds:3588,2890,104,392
+massive_Text_Glow_2
+bounds:2,2031,1903,374
+massive_partic
+bounds:2378,2,1184,847
+nice_Moon
+bounds:1482,1104,736,743
+nice_Outer Glow
+bounds:1524,2779,1072,334
+nice_Shine1
+bounds:2,2864,104,392
+spark1
+bounds:303,3545,119,119
+
+winevent_2.ktx2
+size:2832,3500
+filter:Linear,Linear
+Insane_Gold_Glow
+bounds:2,1288,2276,1282
+Massive_Gold_Glow
+bounds:2,2,2276,1282
+Sensational_Outer Glow
+bounds:1190,2574,1638,922
+nice_Particles
+bounds:2,2649,1184,847
+
+winevent_3.ktx2
+size:2280,2572
+filter:Linear,Linear
+Sensational_Gold_Glow
+bounds:2,1288,2276,1282
+nice_Gold_Glow
+bounds:2,2,2276,1282

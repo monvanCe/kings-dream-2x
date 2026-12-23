@@ -1,0 +1,69 @@
+# Prestage swarm stack. Eski _deployment/compose.prestage.yml'in yerini aldi.
+#
+# Prod (production_stack.yml) ile ayni kalip: port YAYINLANMAZ, erisim
+# nginx edge uzerinden nginx_webnet overlay'i ile olur.
+#
+# env_file YOK ve secret YOK: imaj statik, nginx hicbir env degiskeni
+# okumuyor. WRAPPER_ENV_FILE_CONTENT yalnizca BUILD aninda .env olarak
+# yaziliyor ve Vite degerleri bundle'a gomuyor.
+services:
+  wrapper:
+    image: ${IMAGE_NAME}-prestage
+    # BURASI TASKTEMPLATE'E GIDER (ContainerSpec.Labels) - deploy.labels DEGIL.
+    # Swarm task'i ancak TaskTemplate degisirse yeniden yaratir; deploy.labels
+    # SERVIS label'idir ve degistiginde container OLDUGU GIBI KALIR.
+    labels:
+      com.rngengine.revision: "${REVISION}"
+
+    networks:
+      nginx_webnet:
+        aliases:
+          # Swarm container_name'i yok sayar; servisin DNS adi
+          # ast-wrapper-prestage_wrapper olur. Alias eski adi koruyor ki
+          # nginx upstream'i degismek zorunda kalmasin.
+          - ast-${IMAGE_NAME}-prestage
+
+    healthcheck:
+      # curl imaja acikca kuruluyor (bkz. _deployment/Dockerfile).
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    deploy:
+      mode: replicated
+      labels:
+        # SWARM SADECE SPEC DEGISIRSE GUNCELLER. Prestage/stage'de imaj
+        # referansi her koşuda ayni (orn. ast_core-api:prestage) ve
+        # --resolve-image never oldugu icin digest'e de cozulmuyor; spec
+        # birebir ayni kalinca swarm "degisiklik yok" deyip eski container'i
+        # calistirmaya devam ediyordu. Bu label her pipeline'da degisiyor ve
+        # servisi yeni lokal imaja gecmeye zorluyor.
+        com.rngengine.revision: "${REVISION}"
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+        delay: 2s
+        max_attempts: 3
+      update_config:
+        parallelism: 1
+        delay: 1s
+        order: start-first
+        failure_action: rollback
+        max_failure_ratio: 0
+      rollback_config:
+        parallelism: 1
+        delay: 1s
+        order: stop-first
+        failure_action: pause
+
+networks:
+  nginx_webnet:
+    external: true

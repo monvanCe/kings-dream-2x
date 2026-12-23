@@ -1,0 +1,31 @@
+popup.ktx2
+size:1700,1288
+filter:Linear,Linear
+Base 3
+bounds:1205,657,82,83
+Base1
+bounds:1361,871,81,82
+Base2
+bounds:1141,573,82,80
+Star_1
+bounds:1141,500,71,71
+Star_2
+bounds:1141,358,71,68
+Star_3
+bounds:1141,428,70,71
+cloud front
+bounds:1434,978,240,100
+cloud mid
+bounds:1205,742,127,93
+cloudback
+bounds:1205,836,154,117
+cloudglow
+bounds:1141,955,291,124
+glow1
+bounds:1,644,1138,641
+glow2
+bounds:1,1,1138,641
+glow_star
+bounds:1141,1080,556,205
+ray light
+bounds:1141,655,62,298

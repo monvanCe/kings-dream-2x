@@ -1,0 +1,183 @@
+{
+  "frames": {
+    "loading_bar_shadow": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 1202,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1202,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 1202,
+        "h": 92
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "loading_bar_bg": {
+      "frame": {
+        "x": 2,
+        "y": 98,
+        "w": 1201,
+        "h": 91
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1201,
+        "h": 91
+      },
+      "sourceSize": {
+        "w": 1201,
+        "h": 91
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "loading_bar_fill": {
+      "frame": {
+        "x": 2,
+        "y": 193,
+        "w": 1146,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1146,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 1146,
+        "h": 36
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "loading_bar_fill_mask": {
+      "frame": {
+        "x": 2,
+        "y": 233,
+        "w": 1146,
+        "h": 36
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1146,
+        "h": 36
+      },
+      "sourceSize": {
+        "w": 1146,
+        "h": 36
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "base_logo": {
+      "frame": {
+        "x": 2,
+        "y": 273,
+        "w": 1019,
+        "h": 475
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1019,
+        "h": 475
+      },
+      "sourceSize": {
+        "w": 1019,
+        "h": 475
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "loading_bar_stroke_back": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 1202,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1202,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 1202,
+        "h": 92
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "loading_bar_stroke_front": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 1202,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1202,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 1202,
+        "h": 92
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    }
+  },
+  "meta": {
+    "app": "http://free-tex-packer.com",
+    "version": "0.6.7",
+    "image": "loading.ktx2",
+    "format": "RGBA8888",
+    "size": {
+      "w": 2048,
+      "h": 2048
+    },
+    "scale": 1
+  }
+}
