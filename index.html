@@ -11,6 +11,7 @@
             margin: 0;
             padding: 0;
             background-color: #1a1a1a;
+            color: #eee;
             font-family: Arial, sans-serif;
             overflow: hidden;
         }
@@ -18,12 +19,66 @@
         canvas {
             display: block;
         }
+
+        #startup {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #1a1a1a;
+        }
+
+        #startup form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-width: 260px;
+            padding: 24px;
+            border: 1px solid #333;
+            border-radius: 8px;
+            background: #242424;
+        }
+
+        #startup label {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 14px;
+        }
+
+        #startup select,
+        #startup input {
+            padding: 8px 10px;
+            font-size: 14px;
+            border: 1px solid #444;
+            border-radius: 4px;
+            background: #1a1a1a;
+            color: #eee;
+        }
+
+        #startup button {
+            margin-top: 8px;
+            padding: 10px 16px;
+            font-size: 15px;
+            cursor: pointer;
+            border: none;
+            border-radius: 4px;
+            background: #c9a227;
+            color: #111;
+            font-weight: bold;
+        }
+
+        #startup button:hover {
+            background: #dbb43a;
+        }
     </style>
     <link rel="stylesheet" href="https://cdn.rngengine.com/play-ui/latest/index.css">
     <script>
         window.GAME_CONFIG = {
             IS_PRODUCTION: false,
-            DEVICE_SCREEN_SIZE: 2,
+            DEVICE_SCREEN_SIZE: 4,
             BASE_URL: "https://pregs.rngengine.com",
         };
     </script>
@@ -34,6 +89,24 @@
   data-path="." → asset'ler ./2x/... ./4x/... (sayfa URL'sine göre, /repo-name/ altında da çalışır).
 -->
 <body data-path="." data-uipath="https://cdn.rngengine.com/play-ui/latest">
+
+<div id="startup">
+    <form id="startup-form">
+        <label>
+            Asset tier
+            <select id="startup-tier" name="tier">
+                <option value="4" selected>4x</option>
+                <option value="2">2x</option>
+            </select>
+        </label>
+        <label>
+            Session
+            <input id="startup-session" name="session" type="text" autocomplete="off" placeholder="session id" />
+        </label>
+        <button type="submit">Start</button>
+    </form>
+</div>
+
 <div id="ui-container" style="
             position: absolute;
             inset: 0;
@@ -41,25 +114,6 @@
           "></div>
 <div id="pixi-container"></div>
 
-<script>
-    (function () {
-        const uiBase =
-            document.body.getAttribute('data-uipath') ||
-            'https://cdn.rngengine.com/play-ui/latest';
-
-        function loadPlayUi() {
-            const script = document.createElement('script');
-            script.type = 'module';
-            script.src = `${uiBase.replace(/\/$/, '')}/index.js`;
-            script.crossOrigin = 'anonymous';
-            document.body.appendChild(script);
-        }
-
-        // web-launcher ile aynı sıra: önce oyun, closeWrapperLoading sonrası play-ui
-        window.addEventListener('closeWrapperLoading', loadPlayUi, { once: true });
-    })();
-</script>
-<script src="./game.js"></script>
 <script>
     window.centralState = (() => {
         let state = {};
@@ -107,6 +161,58 @@
         if (!rawData) return;
         window.centralState?.setState(rawData);
     });
+
+    (function () {
+        const params = new URLSearchParams(window.location.search);
+        const sessionInput = document.getElementById('startup-session');
+        const tierSelect = document.getElementById('startup-tier');
+        const form = document.getElementById('startup-form');
+        const startup = document.getElementById('startup');
+
+        const sessionFromUrl = params.get('session');
+        if (sessionFromUrl) {
+            sessionInput.value = sessionFromUrl;
+        }
+
+        function loadPlayUi() {
+            const uiBase =
+                document.body.getAttribute('data-uipath') ||
+                'https://cdn.rngengine.com/play-ui/latest';
+            const script = document.createElement('script');
+            script.type = 'module';
+            script.src = `${uiBase.replace(/\/$/, '')}/index.js`;
+            script.crossOrigin = 'anonymous';
+            document.body.appendChild(script);
+        }
+
+        function startGame() {
+            window.addEventListener('closeWrapperLoading', loadPlayUi, { once: true });
+
+            const gameScript = document.createElement('script');
+            gameScript.src = './game.js';
+            document.body.appendChild(gameScript);
+        }
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const session = sessionInput.value.trim();
+            if (!session) {
+                sessionInput.focus();
+                return;
+            }
+
+            const tier = Number(tierSelect.value);
+            window.GAME_CONFIG.DEVICE_SCREEN_SIZE = tier === 2 ? 2 : 4;
+
+            const url = new URL(window.location.href);
+            url.searchParams.set('session', session);
+            window.history.replaceState(null, '', url);
+
+            startup.remove();
+            startGame();
+        });
+    })();
 </script>
 </body>
 
