@@ -84,10 +84,11 @@ class GameLauncher {
 
     Game.setStandaloneAssetPath();
     Game.loadStandaloneScript();
+    await waitForEvent(ENUMS.EVENTS.CLOSE_WRAPPER_LOADING);
     GameUi.loadStandalone();
 
     if (this.loadingContainer) {
-      await waitForEvent(ENUMS.EVENTS.CLOSE_WRAPPER_LOADING);
+      this.loadingContainer.style.display = 'none';
     }
   }
 

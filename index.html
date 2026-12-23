@@ -41,8 +41,25 @@
           "></div>
 <div id="pixi-container"></div>
 
+<script>
+    (function () {
+        const uiBase =
+            document.body.getAttribute('data-uipath') ||
+            'https://cdn.rngengine.com/play-ui/latest';
+
+        function loadPlayUi() {
+            const script = document.createElement('script');
+            script.type = 'module';
+            script.src = `${uiBase.replace(/\/$/, '')}/index.js`;
+            script.crossOrigin = 'anonymous';
+            document.body.appendChild(script);
+        }
+
+        // web-launcher ile aynı sıra: önce oyun, closeWrapperLoading sonrası play-ui
+        window.addEventListener('closeWrapperLoading', loadPlayUi, { once: true });
+    })();
+</script>
 <script src="./game.js"></script>
-<script src="https://cdn.rngengine.com/play-ui/latest/index.js" type="module" crossorigin="anonymous"></script>
 <script>
     window.centralState = (() => {
         let state = {};
